@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Конвертер XML-файла автозагрузки Авито в формат Копейки (kopeika.shop).
+Конвертер файла автозагрузки Авито (XML или XLSX) в XML-формат Копейки (kopeika.shop).
 
 Использование:
-    python convert_avito_to_kopeika.py avito_file.xml [-o kopeika_output.xml]
+    python convert_avito_to_kopeika.py avito_file.xlsx [-o kopeika_output.xml]
+    python convert_avito_to_kopeika.py avito_file.xml  [-o kopeika_output.xml]
 
 Если выходной файл не указан, результат сохраняется как
 <имя_входного_файла>_kopeika.xml в ту же директорию.
@@ -100,186 +101,26 @@ AVITO_TO_KOPEIKA_CATEGORY = {
     "Товары для школы": "Товары для детей и игрушки",
 }
 
-KOPEIKA_CATEGORIES = [
-    "Готовый бизнес и оборудование",
-    "Для дома и дачи",
-    "Животные",
-    "Красота и здоровье",
-    "Личные вещи",
-]
 
-AVITO_ONLY_FIELDS = {
-    "AvitoId",
-    "AvitoStatus",
-    "AvitoDateEnd",
-    "DateBegin",
-    "DateEnd",
-    "ListingFee",
-    "AdStatus",
-    "ContactMethod",
-    "ManagerName",
-    "ContactPhone",
-    "EMail",
-    "CompanyName",
-    "AllowEmail",
-    "Promo",
-    "PromoAutoOptions",
-    "PromoManualOptions",
-    "PromoPeriod",
-    "PromoBid",
-    "VideoURL",
-    "PropertyRights",
-    "LeaseCommissionSize",
-    "LeaseDeposit",
-    "BuildingClass",
-    "OperationType",
-    "ObjectType",
-    "Floors",
-    "Floor",
-    "HouseType",
-    "WallsType",
-    "Rooms",
-    "Square",
-    "LivingSpace",
-    "KitchenSpace",
-    "Renovation",
-    "BalconyOrLoggia",
-    "Bathroom",
-    "Decoration",
-    "Subway",
-    "Region",
-    "City",
-    "District",
-    "Street",
-    "Latitude",
-    "Longitude",
-    "GoodsType",
-    "GoodsSubType",
-    "AdType",
-    "Condition",
-    "Availability",
-    "Brand",
-    "Model",
-    "Generation",
-    "Modification",
-    "BodyType",
-    "EngineType",
-    "Drivetrain",
-    "Transmission",
-    "SteeringWheel",
-    "Color",
-    "Mileage",
-    "Year",
-    "Power",
-    "EngineSize",
-    "VIN",
-    "OwnersCount",
-    "PTS",
-    "CustomsClearedStatus",
-    "DamageType",
-    "TypeOfTrade",
-    "LeasingType",
-    "Size",
-    "Material",
-    "Make",
-    "Apparel",
-    "GoodsCondition",
-    "ProductType",
-    "SalaryFrom",
-    "SalaryTo",
-    "WorkSchedule",
-    "Experience",
-    "Employment",
-}
+def clean_html(text: str) -> str:
+    """Remove HTML tags and normalize whitespace."""
+    if not text:
+        return ""
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("\xa0", " ")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
 
 
-def build_address(ad_element: ET.Element) -> list[str]:
-    """
-    Construct address strings from various Avito address fields.
-    Returns a list of address strings.
-    """
-    address_tag = ad_element.find("Address")
-    if address_tag is not None and address_tag.text and address_tag.text.strip():
-        return [address_tag.text.strip()]
-
-    parts = []
-    seen = set()
-    for tag in ("Region", "City", "District", "Street"):
-        el = ad_element.find(tag)
-        if el is not None and el.text and el.text.strip():
-            val = el.text.strip()
-            normalized = val.lower()
-            if normalized not in seen:
-                seen.add(normalized)
-                parts.append(val)
-
-    if parts:
-        return [", ".join(parts)]
-
-    return ["Россия"]
-
-
-def get_text(element: ET.Element, tag: str, default: str = "") -> str:
-    child = element.find(tag)
-    if child is not None and child.text:
-        return child.text.strip()
-    return default
-
-
-def clean_price(price_str: str) -> str:
-    """Extract integer price from possibly formatted string."""
-    if not price_str:
+def clean_price(price_val) -> str:
+    """Extract integer price from possibly formatted value."""
+    if price_val is None:
         return "0"
-    digits = re.sub(r"[^\d]", "", price_str)
+    if isinstance(price_val, (int, float)):
+        return str(int(price_val))
+    digits = re.sub(r"[^\d]", "", str(price_val))
     return digits if digits else "0"
-
-
-def convert_ad(avito_ad: ET.Element) -> ET.Element:
-    """Convert a single Avito <Ad> element to Kopeika format."""
-    kopeika_ad = ET.Element("Ad")
-
-    ad_id = get_text(avito_ad, "Id")
-    if ad_id:
-        id_el = ET.SubElement(kopeika_ad, "Id")
-        id_el.text = ad_id
-
-    title = get_text(avito_ad, "Title")
-    if not title:
-        title = get_text(avito_ad, "Description", "Без названия")[:100]
-    title_el = ET.SubElement(kopeika_ad, "Title")
-    title_el.text = title
-
-    avito_category = get_text(avito_ad, "Category")
-    kopeika_category = AVITO_TO_KOPEIKA_CATEGORY.get(avito_category, avito_category)
-    cat_el = ET.SubElement(kopeika_ad, "Category")
-    cat_el.text = kopeika_category
-
-    price_raw = get_text(avito_ad, "Price", "0")
-    price_el = ET.SubElement(kopeika_ad, "Price")
-    price_el.text = clean_price(price_raw)
-
-    description = get_text(avito_ad, "Description")
-    if not description:
-        description = title
-    desc_el = ET.SubElement(kopeika_ad, "Description")
-    desc_el.text = description
-
-    addresses = build_address(avito_ad)
-    addresses_el = ET.SubElement(kopeika_ad, "Addresses")
-    for addr in addresses:
-        addr_el = ET.SubElement(addresses_el, "Address")
-        addr_el.text = addr
-
-    avito_images = avito_ad.find("Images")
-    if avito_images is not None:
-        images_el = ET.SubElement(kopeika_ad, "Images")
-        for img in avito_images.findall("Image"):
-            url = img.get("url", "")
-            if url:
-                img_el = ET.SubElement(images_el, "Image")
-                img_el.set("url", url)
-
-    return kopeika_ad
 
 
 def prettify_xml(element: ET.Element) -> str:
@@ -297,65 +138,197 @@ def prettify_xml(element: ET.Element) -> str:
     return "\n".join(result_lines) + "\n"
 
 
-def convert_file(input_path: str, output_path: str) -> dict:
-    """
-    Convert an Avito autoload XML file to Kopeika format.
-    Returns statistics about the conversion.
-    """
+# ---------------------------------------------------------------------------
+# XML input helpers
+# ---------------------------------------------------------------------------
+
+def get_text(element: ET.Element, tag: str, default: str = "") -> str:
+    child = element.find(tag)
+    if child is not None and child.text:
+        return child.text.strip()
+    return default
+
+
+def build_address_from_xml(ad_element: ET.Element) -> list[str]:
+    address_tag = ad_element.find("Address")
+    if address_tag is not None and address_tag.text and address_tag.text.strip():
+        return [address_tag.text.strip()]
+
+    parts, seen = [], set()
+    for tag in ("Region", "City", "District", "Street"):
+        el = ad_element.find(tag)
+        if el is not None and el.text and el.text.strip():
+            val = el.text.strip()
+            if val.lower() not in seen:
+                seen.add(val.lower())
+                parts.append(val)
+    return [", ".join(parts)] if parts else ["Россия"]
+
+
+def convert_ad_from_xml(avito_ad: ET.Element) -> ET.Element:
+    """Convert a single Avito <Ad> XML element to Kopeika format."""
+    kopeika_ad = ET.Element("Ad")
+
+    ad_id = get_text(avito_ad, "Id")
+    if ad_id:
+        ET.SubElement(kopeika_ad, "Id").text = ad_id
+
+    title = get_text(avito_ad, "Title") or get_text(avito_ad, "Description", "Без названия")[:100]
+    ET.SubElement(kopeika_ad, "Title").text = title
+
+    avito_cat = get_text(avito_ad, "Category")
+    ET.SubElement(kopeika_ad, "Category").text = AVITO_TO_KOPEIKA_CATEGORY.get(avito_cat, avito_cat)
+
+    ET.SubElement(kopeika_ad, "Price").text = clean_price(get_text(avito_ad, "Price", "0"))
+
+    desc = clean_html(get_text(avito_ad, "Description")) or title
+    ET.SubElement(kopeika_ad, "Description").text = desc
+
+    addresses_el = ET.SubElement(kopeika_ad, "Addresses")
+    for addr in build_address_from_xml(avito_ad):
+        ET.SubElement(addresses_el, "Address").text = addr
+
+    avito_images = avito_ad.find("Images")
+    if avito_images is not None:
+        images_el = ET.SubElement(kopeika_ad, "Images")
+        for img in avito_images.findall("Image"):
+            url = img.get("url", "")
+            if url:
+                ET.SubElement(images_el, "Image").set("url", url)
+
+    return kopeika_ad
+
+
+def convert_xml_file(input_path: str, output_path: str) -> dict:
     tree = ET.parse(input_path)
     root = tree.getroot()
-
     kopeika_root = ET.Element("Ads")
+    stats = {"total": 0, "converted": 0, "skipped": 0, "categories": {}}
 
-    stats = {
-        "total": 0,
-        "converted": 0,
-        "skipped": 0,
-        "categories": {},
-    }
-
-    ad_elements = root.findall("Ad")
-    if not ad_elements:
-        ad_elements = root.findall(".//Ad")
-
+    ad_elements = root.findall("Ad") or root.findall(".//Ad")
     for avito_ad in ad_elements:
         stats["total"] += 1
         try:
-            kopeika_ad = convert_ad(avito_ad)
-            kopeika_root.append(kopeika_ad)
+            kopeika_root.append(convert_ad_from_xml(avito_ad))
             stats["converted"] += 1
-
             cat = get_text(avito_ad, "Category", "Без категории")
             mapped = AVITO_TO_KOPEIKA_CATEGORY.get(cat, cat)
-            stats["categories"][f"{cat} -> {mapped}"] = (
-                stats["categories"].get(f"{cat} -> {mapped}", 0) + 1
-            )
+            key = f"{cat} -> {mapped}"
+            stats["categories"][key] = stats["categories"].get(key, 0) + 1
         except Exception as e:
             stats["skipped"] += 1
-            ad_id = get_text(avito_ad, "Id", "?")
-            print(f"  [!] Ошибка при конвертации объявления Id={ad_id}: {e}", file=sys.stderr)
-
-    xml_output = prettify_xml(kopeika_root)
+            print(f"  [!] Ошибка Id={get_text(avito_ad, 'Id', '?')}: {e}", file=sys.stderr)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write(xml_output)
-
+        f.write(prettify_xml(kopeika_root))
     return stats
 
 
+# ---------------------------------------------------------------------------
+# XLSX input helpers
+# ---------------------------------------------------------------------------
+
+def convert_xlsx_file(input_path: str, output_path: str) -> dict:
+    try:
+        import openpyxl
+    except ImportError:
+        print("Для работы с XLSX установите openpyxl: pip install openpyxl", file=sys.stderr)
+        sys.exit(1)
+
+    wb = openpyxl.load_workbook(input_path, read_only=True, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+
+    headers = None
+    kopeika_root = ET.Element("Ads")
+    stats = {"total": 0, "converted": 0, "skipped": 0, "categories": {}}
+
+    for row_idx, row in enumerate(ws.iter_rows(values_only=True)):
+        if row_idx == 0:
+            headers = [str(h) if h else f"col_{i}" for i, h in enumerate(row)]
+            continue
+
+        stats["total"] += 1
+        row_dict = {}
+        for i, val in enumerate(row):
+            if i < len(headers) and val is not None:
+                row_dict[headers[i]] = val
+
+        try:
+            kopeika_ad = convert_ad_from_xlsx_row(row_dict)
+            kopeika_root.append(kopeika_ad)
+            stats["converted"] += 1
+
+            cat = str(row_dict.get("Category", "Без категории"))
+            mapped = AVITO_TO_KOPEIKA_CATEGORY.get(cat, cat)
+            key = f"{cat} -> {mapped}"
+            stats["categories"][key] = stats["categories"].get(key, 0) + 1
+        except Exception as e:
+            stats["skipped"] += 1
+            ad_id = row_dict.get("Id", "?")
+            print(f"  [!] Ошибка Id={ad_id}: {e}", file=sys.stderr)
+
+    wb.close()
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(prettify_xml(kopeika_root))
+    return stats
+
+
+def convert_ad_from_xlsx_row(row: dict) -> ET.Element:
+    """Convert a single Avito XLSX row (dict) to Kopeika <Ad> element."""
+    kopeika_ad = ET.Element("Ad")
+
+    ad_id = row.get("Id")
+    if ad_id is not None:
+        ET.SubElement(kopeika_ad, "Id").text = str(int(ad_id)) if isinstance(ad_id, float) else str(ad_id)
+
+    title = str(row.get("Title", "")) or str(row.get("Description", "Без названия"))[:100]
+    ET.SubElement(kopeika_ad, "Title").text = title.strip()
+
+    avito_cat = str(row.get("Category", ""))
+    ET.SubElement(kopeika_ad, "Category").text = AVITO_TO_KOPEIKA_CATEGORY.get(avito_cat, avito_cat)
+
+    ET.SubElement(kopeika_ad, "Price").text = clean_price(row.get("Price"))
+
+    desc = clean_html(str(row.get("Description", ""))) or title.strip()
+    ET.SubElement(kopeika_ad, "Description").text = desc
+
+    address = str(row.get("Address", "")).strip()
+    if not address:
+        parts, seen = [], set()
+        for field in ("Region", "City", "District", "Street"):
+            val = row.get(field)
+            if val:
+                val = str(val).strip()
+                if val.lower() not in seen:
+                    seen.add(val.lower())
+                    parts.append(val)
+        address = ", ".join(parts) if parts else "Россия"
+
+    addresses_el = ET.SubElement(kopeika_ad, "Addresses")
+    ET.SubElement(addresses_el, "Address").text = address
+
+    image_urls_raw = row.get("ImageUrls", "")
+    if image_urls_raw:
+        urls = [u.strip() for u in str(image_urls_raw).split("|") if u.strip()]
+        if urls:
+            images_el = ET.SubElement(kopeika_ad, "Images")
+            for url in urls:
+                ET.SubElement(images_el, "Image").set("url", url)
+
+    return kopeika_ad
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Конвертер XML автозагрузки Авито → Копейка (kopeika.shop)"
+        description="Конвертер автозагрузки Авито (XML/XLSX) → Копейка (kopeika.shop)"
     )
-    parser.add_argument(
-        "input_file",
-        help="Путь к XML-файлу автозагрузки Авито",
-    )
-    parser.add_argument(
-        "-o", "--output",
-        help="Путь к выходному XML-файлу для Копейки (по умолчанию: <input>_kopeika.xml)",
-        default=None,
-    )
+    parser.add_argument("input_file", help="Путь к файлу автозагрузки Авито (XML или XLSX)")
+    parser.add_argument("-o", "--output", help="Путь к выходному XML для Копейки", default=None)
     args = parser.parse_args()
 
     if not os.path.isfile(args.input_file):
@@ -365,15 +338,22 @@ def main():
     if args.output:
         output_path = args.output
     else:
-        base, ext = os.path.splitext(args.input_file)
-        output_path = f"{base}_kopeika{ext}"
+        base, _ = os.path.splitext(args.input_file)
+        output_path = f"{base}_kopeika.xml"
 
+    ext = os.path.splitext(args.input_file)[1].lower()
+    is_xlsx = ext in (".xlsx", ".xls")
+
+    print(f"Входной формат: {'XLSX (Excel)' if is_xlsx else 'XML'}")
     print(f"Конвертация: {args.input_file} → {output_path}")
     print()
 
-    stats = convert_file(args.input_file, output_path)
+    if is_xlsx:
+        stats = convert_xlsx_file(args.input_file, output_path)
+    else:
+        stats = convert_xml_file(args.input_file, output_path)
 
-    print(f"Готово!")
+    print("Готово!")
     print(f"  Всего объявлений в исходном файле: {stats['total']}")
     print(f"  Успешно сконвертировано:            {stats['converted']}")
     if stats["skipped"]:
