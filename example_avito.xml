@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Ads formatVersion="3" target="Avito.ru">
+  <Ad>
+    <Id>100001</Id>
+    <DateBegin>2024-01-15</DateBegin>
+    <AdStatus>TurboSale</AdStatus>
+    <AvitoId>987654</AvitoId>
+    <Title>iPhone 15 Pro Max 256GB</Title>
+    <Category>Телефоны</Category>
+    <GoodsType>Смартфоны</GoodsType>
+    <Condition>Б/у</Condition>
+    <Price>95000</Price>
+    <Description>Продаю iPhone 15 Pro Max 256GB в отличном состоянии. Комплект полный: коробка, зарядка, документы. Без царапин и сколов. Аккумулятор 97%.</Description>
+    <Address>Москва, ул. Тверская, д. 10</Address>
+    <ContactPhone>+79991234567</ContactPhone>
+    <ManagerName>Алексей</ManagerName>
+    <AllowEmail>Да</AllowEmail>
+    <Images>
+      <Image url="https://example.com/photos/iphone1.jpg"/>
+      <Image url="https://example.com/photos/iphone2.jpg"/>
+      <Image url="https://example.com/photos/iphone3.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100002</Id>
+    <Title>Сдам офисное помещение 150 кв.м.</Title>
+    <Category>Коммерческая недвижимость</Category>
+    <PropertyRights>Собственник</PropertyRights>
+    <OperationType>Сдам</OperationType>
+    <ObjectType>Офисное помещение</ObjectType>
+    <BuildingClass>B</BuildingClass>
+    <Square>150</Square>
+    <Price>180000</Price>
+    <Floors>3</Floors>
+    <Region>Москва</Region>
+    <City>Москва</City>
+    <Street>ул. Арбат, д. 25</Street>
+    <Subway>Арбатская</Subway>
+    <Latitude>55.752</Latitude>
+    <Longitude>37.594</Longitude>
+    <LeaseCommissionSize>0</LeaseCommissionSize>
+    <LeaseDeposit>Без залога</LeaseDeposit>
+    <Description>Сдается офисное помещение класса B на 3 этаже. Площадь 150 кв.м. Стандартная офисная отделка, кабинетная планировка. Рядом метро Арбатская.</Description>
+    <ManagerName>Иван Петров</ManagerName>
+    <EMail>office@example.com</EMail>
+    <ContactPhone>+79001112233</ContactPhone>
+    <Images>
+      <Image url="https://example.com/photos/office1.jpg"/>
+      <Image url="https://example.com/photos/office2.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100003</Id>
+    <Title>Велосипед горный Trek Marlin 7</Title>
+    <Category>Велосипеды</Category>
+    <GoodsType>Горные</GoodsType>
+    <Condition>Б/у</Condition>
+    <Price>45000</Price>
+    <Description>Горный велосипед Trek Marlin 7, рама 19.5", колёса 29". Пробег минимальный, всё работает отлично. Гидравлические тормоза Shimano.</Description>
+    <Address>Санкт-Петербург, пр. Невский, 100</Address>
+    <ContactPhone>+79112223344</ContactPhone>
+    <ManagerName>Сергей</ManagerName>
+    <Images>
+      <Image url="https://example.com/photos/bike1.jpg"/>
+      <Image url="https://example.com/photos/bike2.jpg"/>
+      <Image url="https://example.com/photos/bike3.jpg"/>
+      <Image url="https://example.com/photos/bike4.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100004</Id>
+    <Title>Котёнок британский голубой</Title>
+    <Category>Кошки</Category>
+    <Price>25000</Price>
+    <Description>Продаю котёнка британской породы, окрас голубой. Мальчик, 3 месяца. Привит, приучен к лотку. С документами РКФ.</Description>
+    <Address>Екатеринбург, ул. Ленина, 50</Address>
+    <ContactPhone>+79223334455</ContactPhone>
+    <Images>
+      <Image url="https://example.com/photos/cat1.jpg"/>
+      <Image url="https://example.com/photos/cat2.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100005</Id>
+    <Title>Платье вечернее Zara размер M</Title>
+    <Category>Одежда, обувь, аксессуары</Category>
+    <GoodsType>Женская одежда</GoodsType>
+    <Condition>Новое</Condition>
+    <Size>M</Size>
+    <Price>3500</Price>
+    <Description>Новое вечернее платье Zara, размер M (44-46). Цвет чёрный, длина миди. С этикетками, ни разу не надето.</Description>
+    <Address>Новосибирск, ул. Красный проспект, 30</Address>
+    <ContactPhone>+79334445566</ContactPhone>
+    <Images>
+      <Image url="https://example.com/photos/dress1.jpg"/>
+      <Image url="https://example.com/photos/dress2.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100006</Id>
+    <Title>Оборудование для пекарни</Title>
+    <Category>Оборудование для бизнеса</Category>
+    <GoodsType>Пищевое оборудование</GoodsType>
+    <Price>350000</Price>
+    <Description>Продаю комплект оборудования для мини-пекарни: печь конвекционная, расстоечный шкаф, тестомес, формы. Всё в рабочем состоянии, использовалось 2 года.</Description>
+    <Address>Казань, ул. Баумана, 15</Address>
+    <ContactPhone>+79445556677</ContactPhone>
+    <ManagerName>ООО Пекарь</ManagerName>
+    <CompanyName>ООО Пекарь</CompanyName>
+    <Images>
+      <Image url="https://example.com/photos/bakery1.jpg"/>
+      <Image url="https://example.com/photos/bakery2.jpg"/>
+      <Image url="https://example.com/photos/bakery3.jpg"/>
+    </Images>
+  </Ad>
+  <Ad>
+    <Id>100007</Id>
+    <Title>Набор косметики корейской</Title>
+    <Category>Красота и здоровье</Category>
+    <Price>2800</Price>
+    <Description>Набор корейской косметики: тонер, сыворотка, крем, маска. Всё новое, в упаковке. Подойдёт для нормальной и комбинированной кожи.</Description>
+    <Address>Краснодар, ул. Красная, 5</Address>
+    <ContactPhone>+79556667788</ContactPhone>
+    <Images>
+      <Image url="https://example.com/photos/cosmetics1.jpg"/>
+    </Images>
+  </Ad>
+</Ads>
